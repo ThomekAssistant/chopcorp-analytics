@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChopCorp Analytics - LOG Protocol Tools</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --wood-dark: #1a0f08;
+            --wood-medium: #2d1b0f;
+            --wood-light: #3d2a1d;
+            --wood-accent: #824232;
+            --wood-gold: #9d8364;
+            --wood-cream: #d4c4a8;
+            --green-accent: #14F195;
+            --red-accent: #e74c3c;
+            --orange-accent: #f39c12;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--wood-dark);
+            color: var(--wood-cream);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        /* Wood texture overlay */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                repeating-linear-gradient(90deg, transparent, transparent 50px, rgba(130, 66, 50, 0.03) 50px, rgba(130, 66, 50, 0.03) 51px),
+                repeating-linear-gradient(0deg, transparent, transparent 100px, rgba(157, 131, 100, 0.02) 100px, rgba(157, 131, 100, 0.02) 101px);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            padding: 40px 20px;
+            background: linear-gradient(180deg, var(--wood-medium) 0%, transparent 100%);
+            border-bottom: 2px solid var(--wood-accent);
+            margin-bottom: 30px;
+        }
+
+        .logo {
+            font-size: 3rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--wood-gold), var(--wood-cream));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 10px;
+        }
+
+        .tagline {
+            color: var(--wood-gold);
+            font-size: 1.1rem;
+            opacity: 0.8;
+        }
+
+        /* Navigation */
+        .nav-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .nav-tab {
+            padding: 12px 24px;
+            background: var(--wood-light);
+            border: 1px solid var(--wood-accent);
+            color: var(--wood-cream);
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.3s;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-size: 0.85rem;
+        }
+
+        .nav-tab:hover {
+            background: var(--wood-accent);
+            transform: translateY(-2px);
+        }
+
+        .nav-tab.active {
+            background: var(--wood-accent);
+            box-shadow: 0 0 20px rgba(130, 66, 50, 0.5);
+        }
+
+        /* Sections */
+        .section {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Cards */
+        .card {
+            background: var(--wood-medium);
+            border: 1px solid var(--wood-accent);
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+
+        .card-title {
+            font-size: 1.3rem;
+            color: var(--wood-gold);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-title::before {
+            content: '🪵';
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, var(--wood-light), var(--wood-medium));
+            border: 1px solid var(--wood-accent);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            transition: transform 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-label {
+            color: var(--wood-gold);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--wood-cream);
+        }
+
+        .stat-change {
+            font-size: 0.85rem;
+            margin-top: 5px;
+        }
+
+        .positive { color: var(--green-accent); }
+        .negative { color: var(--red-accent); }
+
+        /* Forms */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            color: var(--wood-gold);
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px 16px;
+            background: var(--wood-dark);
+            border: 1px solid var(--wood-accent);
+            border-radius: 8px;
+            color: var(--wood-cream);
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--wood-gold);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 14px 28px;
+            background: var(--wood-accent);
+            border: none;
+            border-radius: 8px;
+            color: var(--wood-cream);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .btn:hover {
+            background: var(--wood-gold);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(157, 131, 100, 0.3);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--green-accent), #0d8f5f);
+            color: var(--wood-dark);
+        }
+
+        /* Results */
+        .results {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--wood-accent);
+        }
+
+        .result-item:last-child {
+            border-bottom: none;
+        }
+
+        .result-label {
+            color: var(--wood-gold);
+        }
+
+        .result-value {
+            font-weight: 700;
+            color: var(--wood-cream);
+        }
+
+        /* Grid Visualizer */
+        .chop-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+            max-width: 400px;
+            margin: 20px auto;
+        }
+
+        .grid-cell {
+            aspect-ratio: 1;
+            background: var(--wood-light);
+            border: 2px solid var(--wood-accent);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .grid-cell:hover {
+            background: var(--wood-accent);
+            transform: scale(1.05);
+        }
+
+        .grid-cell.selected {
+            background: var(--green-accent);
+            color: var(--wood-dark);
+            border-color: var(--green-accent);
+        }
+
+        /* Progress Bars */
+        .progress-container {
+            background: var(--wood-dark);
+            border-radius: 10px;
+            height: 20px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--wood-accent), var(--wood-gold));
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+
+        /* Tables */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .data-table th,
+        .data-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--wood-accent);
+        }
+
+        .data-table th {
+            color: var(--wood-gold);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 0.05em;
+        }
+
+        .data-table tr:hover {
+            background: rgba(130, 66, 50, 0.2);
+        }
+
+        /* Info boxes */
+        .info-box {
+            background: rgba(20, 241, 149, 0.1);
+            border-left: 4px solid var(--green-accent);
+            padding: 15px 20px;
+            border-radius: 0 8px 8px 0;
+            margin: 15px 0;
+        }
+
+        .warning-box {
+            background: rgba(243, 156, 18, 0.1);
+            border-left: 4px solid var(--orange-accent);
+        }
+
+        /* Lumberlode Jackpot Display */
+        .jackpot-display {
+            background: linear-gradient(135deg, var(--wood-light), var(--wood-medium));
+            border: 2px solid var(--green-accent);
+            border-radius: 16px;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .jackpot-display::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(20, 241, 149, 0.1), transparent);
+            animation: shimmer 3s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%) translateY(-100%); }
+            100% { transform: translateX(100%) translateY(100%); }
+        }
+
+        .jackpot-amount {
+            font-size: 3rem;
+            font-weight: 800;
+            color: var(--green-accent);
+            text-shadow: 0 0 20px rgba(20, 241, 149, 0.5);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .logo { font-size: 2rem; }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .nav-tabs { gap: 5px; }
+            .nav-tab { padding: 10px 16px; font-size: 0.75rem; }
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--wood-dark);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--wood-accent);
+            border-radius: 5px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--wood-gold);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1 class="logo">🪓 ChopCorp Analytics</h1>
+            <p class="tagline">LOG Protocol - Advanced Analytics & Profitability Tools</p>
+        </header>
+
+        <nav class="nav-tabs">
+            <button class="nav-tab active" onclick="showSection('overview')">📊 Overview</button>
+            <button class="nav-tab" onclick="showSection('chopping')">🪓 Chopping Calc</button>
+            <button class="nav-tab" onclick="showSection('staking')">🔒 Staking Sim</button>
+            <button class="nav-tab" onclick="showSection('seasoning')">⏰ Seasoning</button>
+            <button class="nav-tab" onclick="showSection('lumberlode')">💰 Lumberlode</button>
+            <button class="nav-tab" onclick="showSection('tokenomics')">📈 Tokenomics</button>
+        </nav>
+
+        <!-- Overview Section -->
+        <section id="overview" class="section active">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">LOG Total Supply</div>
+                    <div class="stat-value">3M</div>
+                    <div class="stat-change positive">Hard Cap</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Chopping Grid</div>
+                    <div class="stat-value">5×5</div>
+                    <div class="stat-change">25 Blocks</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Winner Distribution</div>
+                    <div class="stat-value">80%</div>
+                    <div class="stat-change positive">to Choppers</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Lumberlode Share</div>
+                    <div class="stat-value">20%</div>
+                    <div class="stat-change">Jackpot Accumulation</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2 class="card-title">Protocol Overview</h2>
+                <p style="margin-bottom: 15px;">LOG is a digital commodity on the Solana blockchain combining competitive chopping mechanics with sustainable tokenomics. No presale, no team allocation, no VC.</p>
+                
+                <div class="info-box">
+                    <strong>🎯 Core Concept:</strong> Bitcoin made mining a probability game—expend electricity, compete for blocks. LOG adapts it: spend SOL to chop, compete for rewards. Deploy more SOL to a block, and your probability of winning increases proportionally.
+                </div>
+
+                <h3 style="color: var(--wood-gold); margin: 25px 0 15px;">Key Features</h3>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Feature</th>
+                            <th>Description</th>
+                            <th>Reward</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>🪓 Chopping</strong></td>
+                            <td>Deploy SOL across 25 grid blocks</td>
+                            <td>Winning pot + newly minted LOG</td>
+                        </tr>
+                        <tr>
+                            <td><strong>💰 Lumberlode</strong></td>
+                            <td>Dual jackpot (LOG + SOL)</td>
+                            <td>Unpredictable hits</td>
+                        </tr>
+                        <tr>
+                            <td><strong>🪵 Lumberjack</strong></td>
+                            <td>Competitive role via Dutch auction</td>
+                            <td>Bonus LOG per round</td>
+                        </tr>
+                        <tr>
+                            <td><strong>🐕 Watchdog</strong></td>
+                            <td>Counter-role</td>
+                            <td>SOL when Lumberjack replaced</td>
+                        </tr>
+                        <tr>
+                            <td><strong>📊 Predictions</strong></td>
+                            <td>Parimutuel betting on events</td>
+                            <td>Prediction wins</td>
+                        </tr>
+                        <tr>
+                            <td><strong>🔒 Staking</strong></td>
+                            <td>Lock Seasoned LOG</td>
+                            <td>Yield from buybacks</td>
+                        </tr>
+                        <tr>
+                            <td><strong>⏰ Seasoning</strong></td>
+                            <td>Hold chopped LOG longer</td>
+                            <td>More redistribution from claim fees</td>
+                        </tr>
+                        <tr>
+                            <td><strong>👥 Referrals</strong></td>
+                            <td>Invite friends</td>
+                            <td>1% of referrals' claimed rewards</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Chopping Calculator -->
+        <section id="chopping" class="section">
+            <div class="card">
+                <h2 class="card-title">Chopping Calculator</h2>
+                <p style="margin-bottom: 20px;">Calculate your expected returns based on SOL deployment strategy across the 5×5 grid.</p>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Total SOL to Deploy</label>
+                        <input type="number" class="form-input" id="chop-sol" placeholder="e.g. 1.5" step="0.01">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Blocks to Cover</label>
+                        <input type="number" class="form-input" id="chop-blocks" placeholder="1-25" min="1" max="25" value="1">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">LOG Price (USD)</label>
+                        <input type="number" class="form-input" id="chop-log-price" placeholder="e.g. 0.50" step="0.001">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">SOL Price (USD)</label>
+                        <input type="number" class="form-input" id="chop-sol-price" placeholder="e.g. 200" step="0.01">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Base Emission per Round (LOG)</label>
+                        <input type="number" class="form-input" id="chop-emission" placeholder="e.g. 100" step="1">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Total SOL in Round</label>
+                        <input type="number" class="form-input" id="chop-total-sol" placeholder="e.g. 10" step="0.1">
+                    </div>
+                </div>
+
+                <button class="btn btn-primary" onclick="calculateChopping()">Calculate Returns</button>
+
+                <div class="results" id="chop-results" style="display: none;">
+                    <h3 style="color: var(--wood-gold); margin-bottom: 15px;">📊 Results</h3>
+                    <div class="result-item">
+                        <span class="result-label">Win Probability per Block</span>
+                        <span class="result-value" id="chop-prob">-</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Total Win Probability</span>
+                        <span class="result-value" id="chop-total-prob">-</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Expected LOG Rewards</span>
+                        <span class="result-value" id="chop-expected-log">-</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Expected Value (USD)</span>
+                        <span class="result-value" id="chop-ev">-</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">ROI per Round</span>
+                        <span class="result-value" id="chop-roi">-</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">SOL Loss if Lose</span>
+                        <span class="result-value negative" id="chop-loss">-</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2 class="card-title">Grid Visualizer</h2>
+                <p style="margin-bottom: 15px;">Each round, choppers stake SOL on blocks in a 5×5 grid. A random block wins.</p>
+                <div class="chop-grid" id="chop-grid">
+                    <!-- Grid generated by JS -->
+                </div>
+                <div class="info-box" style="margin-top: 20px;">
+                    <strong>💡 Strategy Tip:</strong> Spreading SOL across multiple blocks increases your win probability but reduces individual block stakes. Concentrating on fewer blocks gives higher individual stakes but lower overall probability.
+                </div>
+            </div>
+        </section>
+
+        <!-- Staking Simulator -->
+        <section id="staking" class="section">
+            <div class="card">
+                <h2 class="card-title">Staking Simulator</h2>
+                <p style="margin-bottom: 20px;">Simulate your Seasoned LOG staking returns over time.</p>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Amount to Stake (LOG)</label>
+                        <input type="number" class="form-input" id="stake-amount" placeholder="e.g. 1000">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Staking Period (Days)</label>
+                        <input type="number" class="form-input" id="stake-days" placeholder="e.g. 30" value="30">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Daily Yield (%)</label>
+                        <input type="number" class="form-input" id="stake-yield" placeholder="e.g. 0.5" step="0.01">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">LOG Price (USD)</label>
+                        <input type="number" class="form-input" id="stake-price" placeholder="e.g. 0.50" step="0.001">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Compounding</label>
+                        <select class="form-input" id="stake-compound">
+                            <option value="daily">Daily</option>
+                            <option value="weekly">Weekly</option>
+                            <option value="monthly">Monthly</option>
+                            <option value="none">No Compounding</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Protocol Buyback Rate (daily SOL)</label>
+                        <input type="number" class="form-input" id="stake-buyback" placeholder="e.g. 10" step="0.1">
+                    </div>
+                </div>
+
+                <button class="btn btn-primary" onclick="calculateStaking()">Simulate Staking</button>
+
+                <div class="results" id="stake-results" style="display: none;">
+                    <h3 style="color: var(--wood-gold); margin-bottom: 15px;">📈 Staking Projection</h3>
+                    <div class="result-item">
+                        <span class="result-label">Initial Investment</span>
+                        <span class="result-value" id="stake-initial">-</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Final LOG Balance</span>
+                        <span class="result-value" id="stake-final">-</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">LOG Earned</span>
+                        <span class="result-value positive" id="stake-earned">-</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Final Value (USD)</span>
+                        <span class="result-value" id="stake-value">-</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Profit/Loss (USD)</span>
+                        <span class="result-value" id="stake-profit">-</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">APY</span>
+                        <span class="result-value" id="stake-apy">-</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Seasoning Calculator -->
+        <section id="seasoning" class="section">
+            <div class="card">
+                <h2 class="card-title">Seasoning Calculator</h2>
+                <p style="margin-bottom: 20px;">The longer you hold chopped LOG, the more redistribution you receive from others' claim fees.</p>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">LOG Amount Chopped</label>
+                        <input type="number" class="form-input" id="season-amount" placeholder="e.g. 500">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Holding Period (Days)</label>
+                        <input type="number" class="form-input" id="season-days" placeholder="e.g. 7" value="7">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Average Daily Claim Fees (LOG)</label>
+                        <input type="number" class="form-input" id="season-fees" placeholder="e.g. 100" step="1">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Seasoning Multiplier</label>
+                        <input type="number" class="form-input" id="season-multiplier" placeholder="e.g. 1.5" step="0.1" value="1.5">
+                    </div>
+                </div>
+
+                <button class="btn btn-primary" onclick="calculateSeasoning()">Calculate Redistribution</button>
+
+                <div class="results" id="season-results" style="display: none;">
+                    <h3 style="color: var(--wood-gold); margin-bottom: 15px;">⏰ Seasoning Benefits</h3>
+                    <div class="result-item">
+                        <span class="result-label">Base Redistribution</span>
+                        <span class="result-value" id="season-base">-</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Seasoning Bonus</span>
+                        <span class="result-value positive" id="season-bonus">-</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Total Redistribution</span>
+                        <span class="result-value" id="season-total">-</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Effective APY from Seasoning</span>
+                        <span class="result-value" id="season-apy">-</span>
+                    </div>
+                </div>
+
+                <div class="warning-box" style="margin-top: 20px; padding: 15px 20px; border-radius: 0 8px 8px 0;">
+                    <strong>⚠️ Important:</strong> Selling or transferring LOG resets your seasoning multiplier. Plan your holding strategy accordingly to maximize redistribution rewards.
+                </div>
+            </div>
+        </section>
+
+        <!-- Lumberlode Section -->
+        <section id="lumberlode" class="section">
+            <div class="jackpot-display" style="margin-bottom: 30px;">
+                <div style="position: relative; z-index: 1;">
+                    <div style="color: var(--wood-gold); font-size: 1rem; text-transform: uppercase; letter-spacing: 0.2em; margin-bottom: 10px;">Current Lumberlode Jackpot</div>
+                    <div class="jackpot-amount" id="jackpot-display">1,247.5 LOG</div>
+                    <div style="color: var(--wood-gold); margin-top: 10px;">+ 156.8 SOL</div>
+                    <div style="margin-top: 20px; font-size: 0.9rem; color: var(--wood-cream);">
+                        Estimated Value: <span style="color: var(--green-accent); font-weight: 700;">$47,892</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2 class="card-title">Lumberlode Probability</h2>
+                <p style="margin-bottom: 20px;">The dual jackpot hits unpredictably. Calculate your odds based on rounds played.</p>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Rounds Until Expected Hit</label>
+                        <input type="number" class="form-input" id="lumber-expected" placeholder="e.g. 100" value="100">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Rounds You Plan to Play</label>
+                        <input type="number" class="form-input" id="lumber-play" placeholder="e.g. 50" value="50">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Average Jackpot Size (LOG)</label>
+                        <input type="number" class="form-input" id="lumber-jackpot" placeholder="e.g. 1000" value="1000">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">LOG Price (USD)</label>
+                        <input type="number" class="form-input" id="lumber-price" placeholder="e.g. 0.50" step="0.001" value="0.50">
+                    </div>
+                </div>
+
+                <button class="btn btn-primary" onclick="calculateLumberlode()">Calculate Odds</button>
+
+                <div class="results" id="lumber-results" style="display: none;">
+                    <h3 style="color: var(--wood-gold); margin-bottom: 15px;">🎰 Probability Analysis</h3>
+                    <div class="result-item">
+                        <span class="result-label">Hit Probability</span>
+                        <span class="result-value" id="lumber-prob">-</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Expected Jackpot Value</span>
+                        <span class="result-value" id="lumber-expected-value">-</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Your Share (if hit)</span>
+                        <span class="result-value" id="lumber-share">-</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2 class="card-title">Lumberjack Role Analysis</h2>
+                <p style="margin-bottom: 20px;">The Lumberjack earns bonus LOG per round via Dutch auction. Analyze profitability.</p>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Current Lumberjack Price (SOL)</label>
+                        <input type="number" class="form-input" id="jack-price" placeholder="e.g. 5" step="0.1">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Bonus LOG per Round</label>
+                        <input type="number" class="form-input" id="jack-bonus" placeholder="e.g. 10" step="1">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Expected Hold Duration (Rounds)</label>
+                        <input type="number" class="form-input" id="jack-rounds" placeholder="e.g. 20" value="20">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">LOG Price (USD)</label>
+                        <input type="number" class="form-input" id="jack-log-price" placeholder="e.g. 0.50" step="0.001">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">SOL Price (USD)</label>
+                    <input type="number" class="form-input" id="jack-sol-price" placeholder="e.g. 200" step="0.01">
+                </div>
+
+                <button class="btn btn-primary" onclick="calculateLumberjack()">Analyze Role</button>
+
+                <div class="results" id="jack-results" style="display: none;">
+                    <h3 style="color: var(--wood-gold); margin-bottom: 15px;">🪵 Lumberjack Profitability</h3>
+                    <div class="result-item">
+                        <span class="result-label">Total Investment</span>
+                        <span class="result-value" id="jack-invest">-</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Expected LOG Rewards</span>
+                        <span class="result-value" id="jack-total-log">-</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Rewards Value (USD)</span>
+                        <span class="result-value" id="jack-reward-value">-</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Profit/Loss</span>
+                        <span class="result-value" id="jack-pnl">-</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">ROI</span>
+                        <span class="result-value" id="jack-roi">-</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Break-even (Rounds)</span>
+                        <span class="result-value" id="jack-breakeven">-</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tokenomics Section -->
+        <section id="tokenomics" class="section">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">Max Supply</div>
+                    <div class="stat-value">3,000,000</div>
+                    <div class="stat-change">LOG</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Distribution Method</div>
+                    <div class="stat-value">100%</div>
+                    <div class="stat-change positive">On-chain Only</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Team Allocation</div>
+                    <div class="stat-value">0%</div>
+                    <div class="stat-change positive">Fair Launch</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">VC/Presale</div>
+                    <div class="stat-value">0%</div>
+                    <div class="stat-change positive">None</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2 class="card-title">Token Distribution Flow</h2>
+                
+                <div style="margin: 30px 0;">
+                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; flex-wrap: wrap; gap: 10px;">
+                        <div style="flex: 1; min-width: 200px;">
+                            <div style="color: var(--wood-gold); font-size: 0.85rem; margin-bottom: 5px;">Base Emission per Round</div>
+                            <div class="progress-container">
+                                <div class="progress-bar" style="width: 100%;"></div>
+                            </div>
+                        </div>
+                        <div style="font-size: 1.5rem;">→</div>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                        <div style="background: var(--wood-dark); padding: 20px; border-radius: 8px; border: 1px solid var(--green-accent);">
+                            <div style="color: var(--green-accent); font-weight: 700; font-size: 1.2rem;">80% → Winners</div>
+                            <div style="color: var(--wood-cream); margin-top: 10px; font-size: 0.9rem;">Distributed to choppers who selected the winning block</div>
+                        </div>
+                        <div style="background: var(--wood-dark); padding: 20px; border-radius: 8px; border: 1px solid var(--orange-accent);">
+                            <div style="color: var(--orange-accent); font-weight: 700; font-size: 1.2rem;">20% → Lumberlode</div>
+                            <div style="color: var(--wood-cream); margin-top: 10px; font-size: 0.9rem;">Accumulates in jackpot until random hit</div>
+                        </div>
+                    </div>
+                </div>
+
+                <h3 style="color: var(--wood-gold); margin: 25px 0 15px;">Fee Structure</h3>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Fee Type</th>
+                            <th>Rate</th>
+                            <th>Distribution</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Claim Fee</td>
+                            <td>Variable</td>
+                            <td>Redistributed to seasoned holders</td>
+                        </tr>
+                        <tr>
+                            <td>Referral Bonus</td>
+                            <td>1%</td>
+                            <td>To referrer on claimed rewards</td>
+                        </tr>
+                        <tr>
+                            <td>Lumberjack Auction</td>
+                            <td>Dutch auction</td>
+                            <td>To protocol/Woodwatch</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="card">
+                <h2 class="card-title">Profitability Calculator</h2>
+                <p style="margin-bottom: 20px;">Calculate overall protocol participation profitability.</p>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Initial Investment (SOL)</label>
+                        <input type="number" class="form-input" id="prof-sol" placeholder="e.g. 10" step="0.1">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Participation Period (Days)</label>
+                        <input type="number" class="form-input" id="prof-days" placeholder="e.g. 30" value="30">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Daily Chopping Budget (SOL)</label>
+                        <input type="number" class="form-input" id="prof-daily" placeholder="e.g. 0.5" step="0.01">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Avg Win Rate (%)</label>
+                        <input type="number" class="form-input" id="prof-winrate" placeholder="e.g. 25" step="1" value="20">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">LOG Price Now (USD)</label>
+                        <input type="number" class="form-input" id="prof-log-now" placeholder="e.g. 0.50" step="0.001">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">LOG Price Target (USD)</label>
+                        <input type="number" class="form-input" id="prof-log-target" placeholder="e.g. 1.00" step="0.001">
+                    </div>
+                </div>
+
+                <button class="btn btn-primary" onclick="calculateProfitability()">Calculate Total Returns</button>
+
+                <div class="results" id="prof-results" style="display: none;">
+                    <h3 style="color: var(--wood-gold); margin-bottom: 15px;">📊 Profitability Analysis</h3>
+                    <div class="result-item">
+                        <span class="result-label">Total SOL Deployed</span>
+                        <span class="result-value" id="prof-total-sol">-</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Expected LOG Earned</span>
+                        <span class="result-value" id="prof-total-log">-</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Current Value</span>
+                        <span class="result-value" id="prof-current">-</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Target Value</span>
+                        <span class="result-value" id="prof-target">-</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Profit at Target</span>
+                        <span class="result-value" id="prof-profit">-</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">ROI at Target</span>
+                        <span class="result-value" id="prof-roi">-</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <footer style="text-align: center; padding: 40px 20px; border-top: 1px solid var(--wood-accent); margin-top: 40px; color: var(--wood-gold);">
+            <p>🪓 ChopCorp Analytics Tool</p>
+            <p style="font-size: 0.85rem; margin-top: 10px; opacity: 0.7;">Not financial advice. DYOR. 🌲</p>
+        </footer>
+    </div>
+
+    <script>
+        // Initialize grid
+        function initGrid() {
+            const grid = document.getElementById('chop-grid');
+            for (let i = 1; i <= 25; i++) {
+                const cell = document.createElement('div');
+                cell.className = 'grid-cell';
+                cell.textContent = i;
+                cell.onclick = () => cell.classList.toggle('selected');
+                grid.appendChild(cell);
+            }
+        }
+
+        // Tab navigation
+        function showSection(sectionId) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+            document.getElementById(sectionId).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // Chopping Calculator
+        function calculateChopping() {
+            const sol = parseFloat(document.getElementById('chop-sol').value) || 0;
+            const blocks = parseInt(document.getElementById('chop-blocks').value) || 1;
+            const logPrice = parseFloat(document.getElementById('chop-log-price').value) || 0;
+            const solPrice = parseFloat(document.getElementById('chop-sol-price').value) || 0;
+            const emission = parseFloat(document.getElementById('chop-emission').value) || 0;
+            const totalSol = parseFloat(document.getElementById('chop-total-sol').value) || 1;
+
+            const probPerBlock = 1 / 25;
+            const totalProb = probPerBlock * blocks;
+            const expectedLog = emission * 0.8 * totalProb;
+            const ev = expectedLog * logPrice;
+            const cost = sol * solPrice;
+            const roi = cost > 0 ? ((ev - cost) / cost * 100) : 0;
+            const loss = sol * solPrice;
+
+            document.getElementById('chop-prob').textContent = (probPerBlock * 100).toFixed(2) + '%';
+            document.getElementById('chop-total-prob').textContent = (totalProb * 100).toFixed(2) + '%';
+            document.getElementById('chop-expected-log').textContent = expectedLog.toFixed(2) + ' LOG';
+            document.getElementById('chop-ev').textContent = '$' + ev.toFixed(2);
+            document.getElementById('chop-roi').textContent = roi.toFixed(2) + '%';
+            document.getElementById('chop-roi').className = 'result-value ' + (roi >= 0 ? 'positive' : 'negative');
+            document.getElementById('chop-loss').textContent = '$' + loss.toFixed(2);
+            document.getElementById('chop-results').style.display = 'block';
+        }
+
+        // Staking Calculator
+        function calculateStaking() {
+            const amount = parseFloat(document.getElementById('stake-amount').value) || 0;
+            const days = parseInt(document.getElementById('stake-days').value) || 30;
+            const dailyYield = parseFloat(document.getElementById('stake-yield').value) || 0;
+            const price = parseFloat(document.getElementById('stake-price').value) || 0;
+            const compound = document.getElementById('stake-compound').value;
+
+            let finalAmount = amount;
+            let compoundFreq = compound === 'daily' ? 1 : compound === 'weekly' ? 7 : compound === 'monthly' ? 30 : days;
+            
+            if (compound !== 'none') {
+                const periods = Math.floor(days / compoundFreq);
+                const rate = (dailyYield / 100) * compoundFreq;
+                finalAmount = amount * Math.pow(1 + rate, periods);
+            } else {
+                finalAmount = amount * (1 + (dailyYield / 100) * days);
+            }
+
+            const earned = finalAmount - amount;
+            const initialValue = amount * price;
+            const finalValue = finalAmount * price;
+            const profit = finalValue - initialValue;
+            const apy = amount > 0 ? ((finalAmount / amount - 1) * (365 / days) * 100) : 0;
+
+            document.getElementById('stake-initial').textContent = amount.toFixed(2) + ' LOG ($' + initialValue.toFixed(2) + ')';
+            document.getElementById('stake-final').textContent = finalAmount.toFixed(2) + ' LOG';
+            document.getElementById('stake-earned').textContent = '+' + earned.toFixed(2) + ' LOG';
+            document.getElementById('stake-value').textContent = '$' + finalValue.toFixed(2);
+            document.getElementById('stake-profit').textContent = (profit >= 0 ? '+' : '') + '$' + profit.toFixed(2);
+            document.getElementById('stake-profit').className = 'result-value ' + (profit >= 0 ? 'positive' : 'negative');
+            document.getElementById('stake-apy').textContent = apy.toFixed(2) + '%';
+            document.getElementById('stake-results').style.display = 'block';
+        }
+
+        // Seasoning Calculator
+        function calculateSeasoning() {
+            const amount = parseFloat(document.getElementById('season-amount').value) || 0;
+            const days = parseInt(document.getElementById('season-days').value) || 7;
+            const fees = parseFloat(document.getElementById('season-fees').value) || 0;
+            const multiplier = parseFloat(document.getElementById('season-multiplier').value) || 1.5;
+
+            const baseRedist = (amount / 3000000) * fees * days;
+            const bonus = baseRedist * (multiplier - 1);
+            const total = baseRedist * multiplier;
+            const apy = amount > 0 ? (total / amount * (365 / days) * 100) : 0;
+
+            document.getElementById('season-base').textContent = baseRedist.toFixed(4) + ' LOG';
+            document.getElementById('season-bonus').textContent = '+' + bonus.toFixed(4) + ' LOG (' + ((multiplier-1)*100).toFixed(0) + '%)';
+            document.getElementById('season-total').textContent = total.toFixed(4) + ' LOG';
+            document.getElementById('season-apy').textContent = apy.toFixed(2) + '%';
+            document.getElementById('season-results').style.display = 'block';
+        }
+
+        // Lumberlode Calculator
+        function calculateLumberlode() {
+            const expected = parseInt(document.getElementById('lumber-expected').value) || 100;
+            const play = parseInt(document.getElementById('lumber-play').value) || 50;
+            const jackpot = parseFloat(document.getElementById('lumber-jackpot').value) || 1000;
+            const price = parseFloat(document.getElementById('lumber-price').value) || 0.5;
+
+            const prob = 1 - Math.pow(1 - 1/expected, play);
+            const expectedValue = jackpot * price * prob;
+            const share = jackpot * 0.1; // Assuming 10% share if multiple winners
+
+            document.getElementById('lumber-prob').textContent = (prob * 100).toFixed(2) + '%';
+            document.getElementById('lumber-expected-value').textContent = '$' + expectedValue.toFixed(2);
+            document.getElementById('lumber-share').textContent = share.toFixed(2) + ' LOG ($' + (share * price).toFixed(2) + ')';
+            document.getElementById('lumber-results').style.display = 'block';
+        }
+
+        // Lumberjack Calculator
+        function calculateLumberjack() {
+            const price = parseFloat(document.getElementById('jack-price').value) || 0;
+            const bonus = parseFloat(document.getElementById('jack-bonus').value) || 0;
+            const rounds = parseInt(document.getElementById('jack-rounds').value) || 20;
+            const logPrice = parseFloat(document.getElementById('jack-log-price').value) || 0;
+            const solPrice = parseFloat(document.getElementById('jack-sol-price').value) || 0;
+
+            const investment = price * solPrice;
+            const totalLog = bonus * rounds;
+            const rewardValue = totalLog * logPrice;
+            const pnl = rewardValue - investment;
+            const roi = investment > 0 ? (pnl / investment * 100) : 0;
+            const breakeven = bonus > 0 ? Math.ceil(price * solPrice / (bonus * logPrice)) : 0;
+
+            document.getElementById('jack-invest').textContent = price + ' SOL ($' + investment.toFixed(2) + ')';
+            document.getElementById('jack-total-log').textContent = totalLog.toFixed(2) + ' LOG';
+            document.getElementById('jack-reward-value').textContent = '$' + rewardValue.toFixed(2);
+            document.getElementById('jack-pnl').textContent = (pnl >= 0 ? '+' : '') + '$' + pnl.toFixed(2);
+            document.getElementById('jack-pnl').className = 'result-value ' + (pnl >= 0 ? 'positive' : 'negative');
+            document.getElementById('jack-roi').textContent = roi.toFixed(2) + '%';
+            document.getElementById('jack-roi').className = 'result-value ' + (roi >= 0 ? 'positive' : 'negative');
+            document.getElementById('jack-breakeven').textContent = breakeven + ' rounds';
+            document.getElementById('jack-results').style.display = 'block';
+        }
+
+        // Profitability Calculator
+        function calculateProfitability() {
+            const sol = parseFloat(document.getElementById('prof-sol').value) || 0;
+            const days = parseInt(document.getElementById('prof-days').value) || 30;
+            const daily = parseFloat(document.getElementById('prof-daily').value) || 0;
+            const winrate = parseFloat(document.getElementById('prof-winrate').value) || 20;
+            const logNow = parseFloat(document.getElementById('prof-log-now').value) || 0;
+            const logTarget = parseFloat(document.getElementById('prof-log-target').value) || 0;
+
+            const totalDeployed = daily * days;
+            const totalLog = totalDeployed * 100 * (winrate / 100) / logNow; // Rough estimate
+            const currentValue = totalLog * logNow;
+            const targetValue = totalLog * logTarget;
+            const profit = targetValue - (sol * 200); // Assuming SOL at $200
+            const roi = (sol * 200) > 0 ? (profit / (sol * 200) * 100) : 0;
+
+            document.getElementById('prof-total-sol').textContent = totalDeployed.toFixed(2) + ' SOL';
+            document.getElementById('prof-total-log').textContent = totalLog.toFixed(2) + ' LOG';
+            document.getElementById('prof-current').textContent = '$' + currentValue.toFixed(2);
+            document.getElementById('prof-target').textContent = '$' + targetValue.toFixed(2);
+            document.getElementById('prof-profit').textContent = (profit >= 0 ? '+' : '') + '$' + profit.toFixed(2);
+            document.getElementById('prof-profit').className = 'result-value ' + (profit >= 0 ? 'positive' : 'negative');
+            document.getElementById('prof-roi').textContent = roi.toFixed(2) + '%';
+            document.getElementById('prof-roi').className = 'result-value ' + (roi >= 0 ? 'positive' : 'negative');
+            document.getElementById('prof-results').style.display = 'block';
+        }
+
+        // Initialize
+        initGrid();
+    </script>
+</body>
+</html>
